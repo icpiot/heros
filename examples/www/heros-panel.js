@@ -1,9 +1,9 @@
 import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
-import "./heros-report-card.js?v=716";
+import "./heros-report-card.js?v=717";
 
-const HEROS_PANEL_BUILD = "939";
-const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=716";
+const HEROS_PANEL_BUILD = "940";
+const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=717";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
 const HEROS_PANEL_TAG = `heros-panel-${HEROS_PANEL_BUILD}`;

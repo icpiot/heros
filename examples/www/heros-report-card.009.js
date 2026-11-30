@@ -6416,6 +6416,9 @@ const showLive = options.showLive !== false;
           font-weight:800 !important;
         }
         .ring-label { white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.15; }
+        .financial-report__table .analysis-ranking__head > span[aria-hidden="true"] { display:block; visibility:hidden; }
+        .financial-report__table .analysis-ranking__head > span:nth-child(2) { text-align:left; }
+        .financial-report__table .analysis-ranking__head > span:nth-child(n+3) { text-align:right; }
 </style>
       <ha-card class="report-card">
         <div class="shell minimalist-report-surface theme-${this._config?.theme === "minimalist" ? "minimalist" : "default"}">
