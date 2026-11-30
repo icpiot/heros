@@ -2989,6 +2989,23 @@ button.report-catalog__item {
   .pricing .roi-repayment-history__row .roi-history-actions { grid-column:1/-1; justify-content:flex-start; }
 }
 
+/* Buy/Sell history must occupy the full rate-section track, like Group. */
+.pricing .electricity-rates-section > .pricing-rule-list--attached {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+.pricing .electricity-rates-section > .pricing-rule-list--attached > .electricity-rate-history {
+  display: grid !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  align-self: stretch !important;
+  justify-self: stretch !important;
+  box-sizing: border-box !important;
+}
+
 .electricity-group-history__row > span:nth-child(2) { display:flex; flex-direction:column; gap:2px; }
 .electricity-group-history__row small { color: var(--heros-panel-text-muted); font-size:0.78rem; }
 
