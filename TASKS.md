@@ -22,6 +22,7 @@
 - [x] Wire panel save/delete buttons to backend services after model approval.
 - [x] Add Workday integration support for public holiday detection.
 - [x] Decide how dynamic provider feeds should be represented beyond manual day/time records. See `docs/DYNAMIC_PRICING_FEEDS.md`.
+- [ ] Make Buy Rates and Sell Rates tables full-width to match the Group table.
 
 ## Future work (P3)
 
