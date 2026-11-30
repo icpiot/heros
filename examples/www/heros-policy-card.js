@@ -67,7 +67,8 @@ class ByteWattPolicyCard extends HTMLElement {
   render() {
     if (!this._hass || !this._config) return;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
-    const preservedScrollPositions = this._captureScrollPositions();
+    // Live policy updates must never override the user's document scroll.
+    const preservedScrollPositions = [];
 
     const target = this._stateObj(this._config.settings_target);
     const attrs = target?.attributes || {};

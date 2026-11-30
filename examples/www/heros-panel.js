@@ -2,7 +2,7 @@ import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=713";
 
-const HEROS_PANEL_BUILD = "932";
+const HEROS_PANEL_BUILD = "933";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=713";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -7939,7 +7939,11 @@ class HerosPanel extends HTMLElement {
         `
       : "";
     const availablePages = this._availablePages();
-    const preservedScrollPositions = this._captureScrollPositions();
+    // Policy is a long live editor. Restoring the outer document position on
+    // every Home Assistant update fights an active scroll gesture.
+    const preservedScrollPositions = this._page === "policy"
+      ? []
+      : this._captureScrollPositions();
     const minimalistHeader = this._theme === "minimalist";
     const heroMarkup = minimalistHeader
       ? `

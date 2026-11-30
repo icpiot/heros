@@ -71,7 +71,7 @@ No `panel_custom.yaml` entry is required.
 
 The panel is served from:
 
-`/local/community/heros/heros-panel.js?v=932`
+`/local/community/heros/heros-panel.js?v=933`
 
 The Reports page uses a compact, category-first Report Catalog:
 select Operational, Financial, Solar, or Data & Diagnostics, then choose a
