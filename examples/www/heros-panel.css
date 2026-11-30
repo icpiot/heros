@@ -2973,6 +2973,15 @@ button.report-catalog__item {
 /* Mobile layout fixes for standalone electricity rates and ROI history tables. */
 .pricing .electricity-rates-card .pricing-rule-list { align-content:start; }
 .pricing .electricity-rates-card .pricing-rule { min-height:0; height:auto; align-self:start; }
+/* Buy and Sell tables should span the same width as the Group table. */
+.pricing .electricity-rates-section .pricing-rule-list--attached,
+.pricing .electricity-rates-section .pricing-rule-list--attached > .pricing-rule {
+  width: 100%;
+  box-sizing: border-box;
+}
+.pricing .electricity-rates-section .pricing-rule-list--attached > .pricing-rule {
+  align-self: stretch;
+}
 @media (max-width:720px) {
   .pricing .roi-repayment-history__head { display:none; }
   .pricing .roi-repayment-history__row { grid-template-columns:repeat(3,minmax(0,1fr)); min-width:0; overflow:hidden; }
