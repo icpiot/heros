@@ -738,6 +738,7 @@
   grid-column: 4;
   grid-row: 1;
   padding: 5px 10px;
+  border-radius: 5px;
   background: #f1f5f9;
   border-color: #dbe4ef;
   color: #0f172a;
@@ -1071,6 +1072,7 @@
   margin-left: auto;
   flex: 0 0 auto;
   padding: 5px 10px;
+  border-radius: 5px;
   border-color: #dbe4ef;
   background: #f1f5f9;
   color: #0f172a;
