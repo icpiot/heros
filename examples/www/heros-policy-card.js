@@ -67,8 +67,7 @@ class ByteWattPolicyCard extends HTMLElement {
   render() {
     if (!this._hass || !this._config) return;
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
-    const scrollRoot = this._scrollRoot();
-    const preservedScrollTop = scrollRoot ? scrollRoot.scrollTop : null;
+    const preservedScrollPositions = this._captureScrollPositions();
 
     const target = this._stateObj(this._config.settings_target);
     const attrs = target?.attributes || {};
@@ -1189,7 +1188,7 @@ class ByteWattPolicyCard extends HTMLElement {
     `;
 
     this._bindEvents();
-    this._restoreScrollPosition(scrollRoot, preservedScrollTop);
+    this._restoreScrollPositions(preservedScrollPositions);
   }
 
   _renderMainPolicy(batteryPolicy) {
@@ -2731,14 +2730,29 @@ class ByteWattPolicyCard extends HTMLElement {
     this.render();
   }
 
-  _scrollRoot() {
-    return window.document.scrollingElement || window.document.documentElement || null;
+  _captureScrollPositions() {
+    const positions = [];
+    const seen = new Set();
+    let node = this;
+    while (node) {
+      if (!seen.has(node) && node.scrollHeight > node.clientHeight + 1) {
+        positions.push({ node, top: node.scrollTop, left: node.scrollLeft });
+        seen.add(node);
+      }
+      node = node.parentElement || node.getRootNode?.().host || null;
+    }
+    const root = document.scrollingElement;
+    if (root && !seen.has(root)) positions.push({ node: root, top: root.scrollTop, left: root.scrollLeft });
+    return positions;
   }
 
-  _restoreScrollPosition(scrollRoot, scrollTop) {
-    if (!scrollRoot || scrollTop === null || scrollTop === undefined) return;
+  _restoreScrollPositions(positions) {
     window.requestAnimationFrame(() => {
-      scrollRoot.scrollTop = scrollTop;
+      for (const entry of positions || []) {
+        if (!entry.node || !entry.node.isConnected) continue;
+        entry.node.scrollTop = entry.top;
+        entry.node.scrollLeft = entry.left;
+      }
     });
   }
 

@@ -1,8 +1,8 @@
-import "./heros-policy-card.js?v=011";
+import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=713";
 
-const HEROS_PANEL_BUILD = "931";
+const HEROS_PANEL_BUILD = "932";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=713";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -7939,10 +7939,7 @@ class HerosPanel extends HTMLElement {
         `
       : "";
     const availablePages = this._availablePages();
-    const preservedScrollX = window.scrollX;
-    const preservedScrollY = window.scrollY;
-    const preservedScrollRoot = document.scrollingElement;
-    const preservedScrollRootTop = preservedScrollRoot ? preservedScrollRoot.scrollTop : 0;
+    const preservedScrollPositions = this._captureScrollPositions();
     const minimalistHeader = this._theme === "minimalist";
     const heroMarkup = minimalistHeader
       ? `
@@ -8019,16 +8016,32 @@ class HerosPanel extends HTMLElement {
       this._mountEmbeddedCards();
     } finally {
       this._bindInteractiveControls();
-      if (window.scrollX !== preservedScrollX || window.scrollY !== preservedScrollY) {
-        window.scrollTo(preservedScrollX, preservedScrollY);
+      this._restoreScrollPositions(preservedScrollPositions);
+      requestAnimationFrame(() => this._restoreScrollPositions(preservedScrollPositions));
+    }
+  }
+
+  _captureScrollPositions() {
+    const positions = [];
+    const seen = new Set();
+    let node = this;
+    while (node) {
+      if (!seen.has(node) && node.scrollHeight > node.clientHeight + 1) {
+        positions.push({ node, top: node.scrollTop, left: node.scrollLeft });
+        seen.add(node);
       }
-      if (preservedScrollRoot && preservedScrollRoot.scrollTop !== preservedScrollRootTop) {
-        preservedScrollRoot.scrollTop = preservedScrollRootTop;
-      }
-      requestAnimationFrame(() => {
-        if (window.scrollX !== preservedScrollX || window.scrollY !== preservedScrollY) window.scrollTo(preservedScrollX, preservedScrollY);
-        if (preservedScrollRoot && preservedScrollRoot.scrollTop !== preservedScrollRootTop) preservedScrollRoot.scrollTop = preservedScrollRootTop;
-      });
+      node = node.parentElement || node.getRootNode?.().host || null;
+    }
+    const root = document.scrollingElement;
+    if (root && !seen.has(root)) positions.push({ node: root, top: root.scrollTop, left: root.scrollLeft });
+    return positions;
+  }
+
+  _restoreScrollPositions(positions) {
+    for (const entry of positions || []) {
+      if (!entry.node || !entry.node.isConnected) continue;
+      entry.node.scrollTop = entry.top;
+      entry.node.scrollLeft = entry.left;
     }
   }
 
