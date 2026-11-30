@@ -3483,13 +3483,13 @@ const showLive = options.showLive !== false;
     if (!rows.length && reporting?.today) rows = [{ date: anchorText, record: reporting }];
     const totals = Object.fromEntries(fields.map((field) => [field, rows.reduce((sum, item) => sum + number(item.record?.today?.[field]), 0)]));
     const intradayMinutes = { "1h":60, "6h":360, "12h":720 }[period];
-    if (intradayMinutes) {
+    if (intradayMinutes || period === "day") {
       const diagram = reporting?.power_diagram || {};
       const times = Array.isArray(diagram.time) ? diagram.time : [];
       const series = diagram.series && typeof diagram.series === "object" ? diagram.series : {};
       const minutes = times.map((value) => this._timeLabelToMinutesOfDay(value));
-      const end = Math.max(...minutes.filter(Number.isFinite), 0);
-      const begin = Math.max(0, end - intradayMinutes);
+      const end = period === "day" ? 1440 : Math.max(...minutes.filter(Number.isFinite), 0);
+      const begin = period === "day" ? 0 : Math.max(0, end - intradayMinutes);
       const multiplier = this._powerDiagramUsesKw(reporting) ? 1 : 1 / 1000;
       const energy = (keys) => {
         for (const key of keys) {
