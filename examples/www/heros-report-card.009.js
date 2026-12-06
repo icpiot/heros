@@ -1,5 +1,5 @@
 // Legacy contract markers: Archived report for ${this._escape(selectedDate)} is incomplete after; Archived report loaded for
-const HEROS_REPORT_CARD_BUILD = "706";
+const HEROS_REPORT_CARD_BUILD = "707";
 const TODAY_HISTORY_REFRESH_MS = 60_000;
 const HEROS_REPORT_CARD_TAG = `heros-report-card-${HEROS_REPORT_CARD_BUILD}`;
 const HEROS_REPORT_PERIODS = [
@@ -465,6 +465,23 @@ class ByteWattReportCard extends HTMLElement {
       this._historySelectedDate
       || this._todayDateString()
     ).trim();
+  }
+
+  _activeCalendarPeriod() {
+    if (this._view === "statistical") return this._statisticalPeriod || "day";
+    if (HEROS_ANALYSIS_VIEWS.has(this._view)) return this._analysisPeriod || "day";
+    if (this._view === "operational") return this._operationalPeriod || "month";
+    return "day";
+  }
+
+  _calendarPickerMode() {
+    return this._activeCalendarPeriod() === "month" ? "month" : "date";
+  }
+
+  _calendarPickerValue(value = this._selectedReportDate()) {
+    const date = this._parseLocalDate(value) || this._todayLocalDate();
+    const month = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+    return this._calendarPickerMode() === "month" ? month : this._formatLocalDate(date);
   }
 
   _isFullDayPeriod() {
@@ -3234,7 +3251,9 @@ const showLive = options.showLive !== false;
     const powerTicks = powerAxis.ticks;
     const selectedDate = this._selectedReportDate();
     const todayValue = this._todayDateString();
-    const selectedDateLabel = selectedDate || powerDiagram.date || "";
+    const calendarPickerMode = this._calendarPickerMode();
+    const selectedDateLabel = this._calendarPickerValue(selectedDate || powerDiagram.date || "");
+    const calendarPickerMax = calendarPickerMode === "month" ? this._calendarPickerValue(todayValue) : todayValue;
     const showHistoryFocusTime = this._view === "power"
       && !this._isTodaySelection(selectedDate)
       && !this._isFullDayPeriod();
@@ -3291,7 +3310,7 @@ const showLive = options.showLive !== false;
               <div class="chart-tools chart-tools--date">
               <div class="parameter-group parameter-group--date control-group">
               <button class="date-nav" type="button" data-shift-date="-1" aria-label="Previous day">&#8249;</button>
-              ${this._renderIsoDatePicker("data-report-date", selectedDateLabel, { max: todayValue, label: "Choose report date" })}
+              ${this._renderIsoDatePicker("data-report-date", selectedDateLabel, { inputType: calendarPickerMode, max: calendarPickerMax, label: calendarPickerMode === "month" ? "Choose report month" : "Choose report date" })}
               <button class="date-nav" type="button" data-shift-date="1" aria-label="Next day">&#8250;</button>
               </div>
               ${showHistoryFocusTime ? `
@@ -6461,9 +6480,9 @@ const showLive = options.showLive !== false;
         this.render();
       });
     });
-    this.shadowRoot.querySelectorAll("[data-operational-period]").forEach((button) => button.addEventListener("click", (event) => { event.preventDefault(); this._operationalPeriod = button.dataset.operationalPeriod || "month"; this.render(); }));
-    this.shadowRoot.querySelectorAll("[data-analysis-period]").forEach((button) => button.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); this._analysisPeriod = button.dataset.analysisPeriod || "day"; this._historySelectedDate = this._selectedReportDate(); this._historyRequestedKey = ""; this.render(); }));
-    this.shadowRoot.querySelectorAll("[data-statistical-period]").forEach((button) => button.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); this._statisticalPeriod = button.dataset.statisticalPeriod || "day"; this._skipHistoryRefreshOnce = true; this._hassRenderSignature = this._renderSignature(); this.render(); }));
+    this.shadowRoot.querySelectorAll("[data-operational-period]").forEach((button) => button.addEventListener("click", (event) => { event.preventDefault(); this._operationalPeriod = button.dataset.operationalPeriod || "month"; if (this._operationalPeriod === "month") { const date = this._parseLocalDate(this._selectedReportDate()) || this._todayLocalDate(); this._historySelectedDate = this._formatLocalDate(new Date(date.getFullYear(), date.getMonth(), 1)); } this.render(); }));
+    this.shadowRoot.querySelectorAll("[data-analysis-period]").forEach((button) => button.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); this._analysisPeriod = button.dataset.analysisPeriod || "day"; if (this._analysisPeriod === "month") { const date = this._parseLocalDate(this._selectedReportDate()) || this._todayLocalDate(); this._historySelectedDate = this._formatLocalDate(new Date(date.getFullYear(), date.getMonth(), 1)); } else { this._historySelectedDate = this._selectedReportDate(); } this._historyRequestedKey = ""; this.render(); }));
+    this.shadowRoot.querySelectorAll("[data-statistical-period]").forEach((button) => button.addEventListener("click", (event) => { event.preventDefault(); event.stopPropagation(); this._statisticalPeriod = button.dataset.statisticalPeriod || "day"; if (this._statisticalPeriod === "month") { const date = this._parseLocalDate(this._selectedReportDate()) || this._todayLocalDate(); this._historySelectedDate = this._formatLocalDate(new Date(date.getFullYear(), date.getMonth(), 1)); } this._skipHistoryRefreshOnce = true; this._hassRenderSignature = this._renderSignature(); this.render(); }));
     this.shadowRoot.querySelectorAll("[data-statistical-shift]").forEach((button) => button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -6643,8 +6662,11 @@ const showLive = options.showLive !== false;
       event.preventDefault();
       event.stopPropagation();
       const value = String(event.target?.value || "").trim();
-      const parsed = this._parseLocalDate(value) || this._todayLocalDate();
-      const clamped = parsed > this._todayLocalDate() ? this._todayLocalDate() : parsed;
+      const parsed = event.target?.type === "month"
+        ? (() => { const [year, month] = value.split("-").map(Number); return Number.isFinite(year) && Number.isFinite(month) ? new Date(year, month - 1, 1) : null; })()
+        : this._parseLocalDate(value);
+      const safeParsed = parsed || this._todayLocalDate();
+      const clamped = safeParsed > this._todayLocalDate() ? this._todayLocalDate() : safeParsed;
       this._historySelectedDate = this._formatLocalDate(clamped);
       this._resetHistoricalPeriodForDate(this._historySelectedDate);
       this._historyRequestedKey = "";
