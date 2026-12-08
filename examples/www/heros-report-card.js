@@ -1,1 +1,1 @@
-import "./heros-report-card.009.js?v=717";
+import "./heros-report-card.009.js?v=718";
