@@ -1126,6 +1126,7 @@ button.report-catalog__item {
 .forecast__hero {
   display: grid;
   gap: 6px;
+  min-height: 0;
 }
 
 .forecast__hero .panel-card--wide {
@@ -1162,6 +1163,7 @@ button.report-catalog__item {
 
 .forecast__mapping-card {
   overflow: visible;
+  min-height: 0;
 }
 
 .forecast__mapping-card:has(.shared-selector__menu) {

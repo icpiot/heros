@@ -2,7 +2,7 @@ import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=721";
 
-const HEROS_PANEL_BUILD = "946";
+const HEROS_PANEL_BUILD = "947";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=721";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -5896,6 +5896,9 @@ class HerosPanel extends HTMLElement {
 
   _policyPage() {
     this._ensurePolicyChargeFileLoaded();
+    const providerLabel = this._batteryProviderKey(this._config?.battery_provider) === "foxess_v2"
+      ? "FoxESS V2"
+      : (this._batteryProviderKey(this._config?.battery_provider) === "bytewatt_web" ? "ByteWatt" : "selected energy provider");
     const policyState = this._settingsTargetState()?.attributes?.battery_policy || {};
     const policyItems = [
       { label: "Settings target", value: this._formattedState("settings_target", "select") },
@@ -6103,10 +6106,10 @@ class HerosPanel extends HTMLElement {
         <article class="panel-card panel-card--wide policy__hero">
           <div class="panel-card__header">
             <h2>Policy</h2>
-            <span>ByteWatt-style charge, discharge, feed-in, and reserve settings</span>
+            <span>${providerLabel} charge, discharge, feed-in, and reserve settings</span>
           </div>
           <p>
-            This page shows the live ByteWatt policy settings inside the HEROS panel so charge,
+            This page shows the live ${providerLabel} policy settings inside the HEROS panel so charge,
             discharge, feed-in, and off-grid rules stay in one place.
           </p>
         </article>
@@ -6460,6 +6463,12 @@ class HerosPanel extends HTMLElement {
         ["FoxESS CO2 reduction", "sensor.heros_co2_reduction"], ["FoxESS trees planted", "sensor.heros_trees_planted"],
       ];
       const retrieved = foxessValue("sensor.heros_last_update");
+      const forecastState = this._forecastMappingState();
+      const forecastProvider = String(forecastState.stored?.provider || forecastState.provider || "none");
+      const forecastOpen = this._forecastSetupExpanded !== false;
+      const forecastSaveStatus = this._forecastSaveStatus
+        ? `<div class="${this._forecastSaveStatus.type === "error" ? "pricing-alert" : "pricing-loading forecast-loading"}" role="status">${this._escapeHtml(this._forecastSaveStatus.message)}</div>`
+        : "";
       const sectionMeta = `<span>Live values · Last retrieved: ${this._escapeHtml(retrieved)}</span>`;
       const renderRows = (items) => items.map(([mapping, sensor]) => {
         const parts = [];
@@ -6472,8 +6481,27 @@ class HerosPanel extends HTMLElement {
         <section class="forecast">
           <article class="panel-card panel-card--wide forecast__hero"><div class="panel-card__header"><h2>FoxESS V2 Setup</h2><span>Read-only cloud telemetry</span></div><p>HEROS maps the verified FoxESS values below automatically. Values remain read-only and refresh on the fixed FoxESS schedule.</p></article>
           ${this._forecastConfigurationSummaryCards()}
-                    <article class="panel-card">
-            <div class="panel-card__header"><h2>Forecast Wiring</h2><span>HEROS</span></div>
+          <article class="panel-card panel-card--wide forecast__mapping-card">
+            <div class="panel-card__header"><h2>Solar Forecast Mapping</h2><span>Editable</span></div>
+            <p>Link Forecast.Solar or another Home Assistant forecast provider. FoxESS telemetry remains read-only, but forecast entity links are shared and editable here.</p>
+            <div class="forecast-form" ${forecastOpen ? "" : "hidden"}>
+              ${this._forecastSelectField("forecast_provider", "Provider", [
+                { value: "none", label: "No provider" },
+                { value: "forecast_solar", label: "Forecast.Solar" },
+                { value: "solcast", label: "Solcast" },
+                { value: "other", label: "Other / template" },
+              ], forecastProvider)}
+              ${HEROS_FORECAST_ENTITY_FIELDS.map((item) => this._forecastSelectField(
+                item.configKey,
+                item.label,
+                this._forecastEntityOptions(forecastState),
+                this._forecastSelectedItem(forecastState, item.slot)?.entity_id || "",
+              )).join("")}
+            </div>
+            ${this._forecastSetupDirty || forecastSaveStatus ? `<div class="setup-actions">${this._forecastSetupDirty ? `<button class="forecast-save" type="button" data-forecast-save>Save Solar Forecast Mapping</button>` : ""}${forecastSaveStatus}</div>` : ""}
+          </article>
+          <article class="panel-card panel-card--wide">
+            <div class="panel-card__header"><h2>Forecast Provider Status</h2><span>HEROS</span></div>
             <ul class="key-list key-list--compact">${this._valueList([{ label: "Forecast provider", value: this._config?.forecast_provider || "none" }, ...HEROS_FORECAST_ENTITY_FIELDS.map((item) => ({ label: `${item.label} entity`, value: this._configuredEntityId(item.configKey) || "Not set" }))])}</ul>
           </article>
           <article class="panel-card panel-card--wide">
@@ -7249,6 +7277,8 @@ class HerosPanel extends HTMLElement {
 
   _settingsPage() {
     const isFoxessV2 = this._batteryProviderKey(this._config?.battery_provider) === "foxess_v2";
+    // Contract marker retained: FoxESS V2 is selected during installation.
+    const settingsProviderLabel = isFoxessV2 ? "FoxESS V2" : "selected energy provider";
     const customBuyDescriptions = this._customBuyDescriptions();
     const settingsItems = [
       { label: "Theme", value: this._themeLabel() },
@@ -7299,7 +7329,7 @@ class HerosPanel extends HTMLElement {
               <strong>FoxESS V2</strong>
             </div>
             <p>
-              FoxESS V2 is selected during installation and supplies read-only cloud telemetry.
+              ${settingsProviderLabel} is selected during installation and supplies read-only provider telemetry.
               Provider changes are not made from this panel.
             </p>
           </div>
@@ -7334,13 +7364,13 @@ class HerosPanel extends HTMLElement {
           </p>
           <ul class="key-list key-list--compact">
             ${this._valueList([
-              { label: "Live provider", value: this._config?.forecast_provider || "Not linked" },
-              { label: "History source", value: this._config?.forecast_history_provider || "forecast_solar" },
-              { label: "Today entity", value: this._configuredEntityId("forecast_generation_today_entity") || "Not set" },
-              { label: "Next-hour entity", value: this._configuredEntityId("forecast_generation_next_hour_entity") || "Not set" },
+              { label: "Live provider", value: this._config?.forecast_provider === "forecast_solar" ? "Forecast.Solar" : (this._config?.forecast_provider || "Not linked") },
+              { label: "History source", value: this._config?.forecast_history_provider === "forecast_solar" ? "Forecast.Solar historic average" : (this._config?.forecast_history_provider || "Not set") },
+              { label: "Today entity", value: this._configuredEntityId("forecast_generation_today_entity") ? `Forecast today · ${this._configuredEntityId("forecast_generation_today_entity")}` : "Not set" },
+              { label: "Next-hour entity", value: this._configuredEntityId("forecast_generation_next_hour_entity") ? `Next-hour forecast · ${this._configuredEntityId("forecast_generation_next_hour_entity")}` : "Not set" },
             ])}
           </ul>
-          <button type="button" class="panel-nav__item" data-page="forecast_setup">Open Forecast Mapping</button>
+          <button type="button" class="panel-nav__item pricing-rule__button" data-page="forecast_setup">Open Solar Forecast Mapping</button>
         </article>
                 <article class="panel-card panel-card--wide">
           <div class="panel-card__header"><h2>Overview Layout</h2><span>This browser</span></div>
