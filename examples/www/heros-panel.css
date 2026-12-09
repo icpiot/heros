@@ -1129,7 +1129,7 @@ button.report-catalog__item {
   min-height: 0;
 }
 
-.forecast__hero .panel-card--wide {
+.forecast__hero.panel-card--wide {
   min-height: 0;
   padding: 12px 18px;
 }
