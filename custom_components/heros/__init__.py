@@ -231,7 +231,7 @@ CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = ["sensor", "number", "time", "switch", "button", "select"]
 FOXESS_V2_PLATFORMS = ["sensor", "select"]
 
-PANEL_COMPONENT_NAME = "heros-panel-945"
+PANEL_COMPONENT_NAME = "heros-panel-946"
 PANEL_FRONTEND_URL_PATH = "heros"
 PANEL_MODULE_URL = "/local/community/heros/heros-panel.js?v=946"
 PANEL_CONFIG = {
