@@ -2,7 +2,7 @@ import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=721";
 
-const HEROS_PANEL_BUILD = "945";
+const HEROS_PANEL_BUILD = "946";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=721";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -7322,6 +7322,25 @@ class HerosPanel extends HTMLElement {
             <p>This controls the provider mode HEROS uses for battery mapping, live labels, and policy warnings. It does not change the inverter or its network connection.</p>
             <button type="button" class="panel-nav__item" data-connection-type-save>Save Connection Type</button>
           </div>          `}
+        </article>
+        <article class="panel-card panel-card--wide settings-forecast-link">
+          <div class="panel-card__header">
+            <h2>Solar forecast provider</h2>
+            <span>Shared configuration</span>
+          </div>
+          <p>
+            HEROS uses the linked Home Assistant forecast entities for solar outlooks
+            and forecast comparisons. Change the provider or entity links from Forecast Mapping.
+          </p>
+          <ul class="key-list key-list--compact">
+            ${this._valueList([
+              { label: "Live provider", value: this._config?.forecast_provider || "Not linked" },
+              { label: "History source", value: this._config?.forecast_history_provider || "forecast_solar" },
+              { label: "Today entity", value: this._configuredEntityId("forecast_generation_today_entity") || "Not set" },
+              { label: "Next-hour entity", value: this._configuredEntityId("forecast_generation_next_hour_entity") || "Not set" },
+            ])}
+          </ul>
+          <button type="button" class="panel-nav__item" data-page="forecast_setup">Open Forecast Mapping</button>
         </article>
                 <article class="panel-card panel-card--wide">
           <div class="panel-card__header"><h2>Overview Layout</h2><span>This browser</span></div>

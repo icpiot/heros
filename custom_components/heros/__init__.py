@@ -233,7 +233,7 @@ FOXESS_V2_PLATFORMS = ["sensor", "select"]
 
 PANEL_COMPONENT_NAME = "heros-panel-945"
 PANEL_FRONTEND_URL_PATH = "heros"
-PANEL_MODULE_URL = "/local/community/heros/heros-panel.js?v=945"
+PANEL_MODULE_URL = "/local/community/heros/heros-panel.js?v=946"
 PANEL_CONFIG = {
     "title": "HEROS (Home Energy Reporting & Optimisation System)",
     "subtitle": "Live energy control, custom theming, and provider-aware dashboards.",
