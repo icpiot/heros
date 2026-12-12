@@ -1026,6 +1026,30 @@ button.report-catalog__item {
   }
 }
 
+/* HA custom-panel hosts can report a desktop CSS viewport while their actual
+   container is phone-sized. The runtime attribute mirrors the measured host
+   width so Policy remains readable in that case too. */
+:host([data-heros-narrow]) .panel {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+}
+:host([data-heros-narrow]) .shell,
+:host([data-heros-narrow]) .policy,
+:host([data-heros-narrow]) .policy__stack,
+:host([data-heros-narrow]) .policy .panel-card {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+:host([data-heros-narrow]) .policy__hero.panel-card--wide {
+  min-height: 0 !important;
+  padding: 12px 14px !important;
+}
+:host([data-heros-narrow]) .policy .panel-card {
+  overflow: hidden;
+}
+
 .battery {
   display: grid;
   gap: 14px;

@@ -2,7 +2,7 @@ import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=722";
 
-const HEROS_PANEL_BUILD = "960";
+const HEROS_PANEL_BUILD = "961";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=722";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -745,6 +745,11 @@ class HerosPanel extends HTMLElement {
     window.addEventListener("storage", this._boundStorageChange);
     window.addEventListener("error", this._boundRuntimeError, true);
     window.addEventListener("unhandledrejection", this._boundUnhandledRejection);
+    this._layoutObserver = new ResizeObserver((entries) => {
+      const width = Math.round(entries[0]?.contentRect?.width || this.getBoundingClientRect().width || 0);
+      this.toggleAttribute("data-heros-narrow", width > 0 && width <= 700);
+    });
+    this._layoutObserver.observe(this);
     this._ensurePricingFileLoaded();
     this._ensurePolicyChargeFileLoaded();
     this._syncPolicyChargeLiveRefreshTimer();
@@ -752,6 +757,8 @@ class HerosPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._layoutObserver?.disconnect();
+    this._layoutObserver = null;
     this._batterySelectorKeyboard?.abort();
     this._batterySelectorOpen = false;
     this._recordRuntimeTrace("disconnected", window.location.pathname + window.location.hash);
