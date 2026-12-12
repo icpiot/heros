@@ -2283,7 +2283,11 @@ class ByteWattReportCard extends HTMLElement {
   _fmtLivePower(value, reporting) {
     const raw = Number(value);
     if (!Number.isFinite(raw)) return "Unavailable";
-    const kilowatts = this._powerDiagramUsesKw(reporting) ? raw : raw / 1000;
+    // Provider charts normally expose kW, but a few live payloads expose the
+    // same field in watts. A raw value above 100 is not a plausible household
+    // kW reading; treat it as watts so 1069 renders as 1069 W, not 1069 kW.
+    const providerValueIsWatts = this._powerDiagramUsesKw(reporting) && Math.abs(raw) > 100;
+    const kilowatts = this._powerDiagramUsesKw(reporting) && !providerValueIsWatts ? raw : raw / 1000;
     if (Math.abs(kilowatts) < 1) {
       const watts = kilowatts * 1000;
       return `${this._fmtNumber(watts, Math.abs(watts) < 10 ? 1 : 0)} W`;

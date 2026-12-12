@@ -1,9 +1,9 @@
 import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
-import "./heros-report-card.js?v=721";
+import "./heros-report-card.js?v=722";
 
-const HEROS_PANEL_BUILD = "948";
-const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=721";
+const HEROS_PANEL_BUILD = "960";
+const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=722";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
 const HEROS_PANEL_TAG = `heros-panel-${HEROS_PANEL_BUILD}`;
@@ -752,6 +752,8 @@ class HerosPanel extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this._batterySelectorKeyboard?.abort();
+    this._batterySelectorOpen = false;
     this._recordRuntimeTrace("disconnected", window.location.pathname + window.location.hash);
     window.removeEventListener("hashchange", this._boundLocationChange);
     window.removeEventListener("popstate", this._boundLocationChange);
@@ -1240,6 +1242,9 @@ class HerosPanel extends HTMLElement {
   _setPage(page) {
     const previousPage = this._page;
     this._page = this._normalizePage(page);
+    if (this._page !== previousPage && this._batterySelectorOpen) {
+      this._closeSharedBatterySelector();
+    }
     if (this._page === "pricing" && previousPage !== "pricing") {
       this._invalidatePricingFileLoad();
     }
@@ -3090,7 +3095,9 @@ class HerosPanel extends HTMLElement {
     return this._managedEntities()
       .slice(0, limit)
       .map((entity) => {
-        return `<li><span>${entity.entity_id}</span><strong>${this._formatEntityState(entity)}</strong></li>`;
+        const readableId = entity.entity_id.split(".").pop().replace(/^heros_/, "").replaceAll("_", " ");
+        const label = entity.attributes?.friendly_name || entity.attributes?.name || readableId;
+        return `<li><span title="${this._escapeHtml(entity.entity_id)}">${this._escapeHtml(label)}</span><strong>${this._escapeHtml(this._formatEntityState(entity))}</strong></li>`;
       })
       .join("");
   }
@@ -5448,14 +5455,16 @@ class HerosPanel extends HTMLElement {
 
   _renderHeroMappingRows(rows, editable = false) {
     if (!rows.length) {
-      return '<div class="pricing-rule pricing-rule--empty"><strong>No battery hero mappings available yet.</strong></div>';
+      return '<div class="pricing-rule pricing-rule--empty"><strong>No hero mappings available yet.</strong></div>';
     }
+    const providerLabel = this._batteryProviderLabel?.(this._batteryProviderKey(this._config?.battery_provider))
+      || (this._batteryProviderKey(this._config?.battery_provider) === "foxess_v2" ? "FoxESS" : "provider");
     return rows.map((row) => `
       <article class="pricing-rule">
         <div class="pricing-rule__detail-row">
           <div>
             <strong>${this._escapeHtml(row.label)}</strong>
-            <span>Bytewatt field: ${this._escapeHtml(row.field)}${row.field !== row.defaultField ? ` (default ${this._escapeHtml(row.defaultField)})` : ""}</span>
+            <span>${this._escapeHtml(providerLabel)} field: ${this._escapeHtml(row.field)}${row.field !== row.defaultField ? ` (default ${this._escapeHtml(row.defaultField)})` : ""}</span>
             <span>Scope: ${this._escapeHtml(row.scope)}${row.scope !== row.defaultScope ? ` (default ${this._escapeHtml(row.defaultScope)})` : ""}</span>
             <span>Override: ${row.usingOverride ? "Custom" : "Default"}</span>
             ${row.note ? `<span>${this._escapeHtml(row.note)}</span>` : ""}
@@ -5465,7 +5474,7 @@ class HerosPanel extends HTMLElement {
           <div class="pricing-record-section__grid pricing-record-section__grid--buy-tariff policy-record-section__grid--charge-schedule">
             ${this._heroMappingFieldSelectField(
               row.key,
-              "Mapped Bytewatt field",
+              `Mapped ${providerLabel} field`,
               HEROS_BATTERY_HERO_FIELD_OPTIONS,
               row.field,
               this._heroMappingFieldSelectorOpenKey,
@@ -5807,7 +5816,7 @@ class HerosPanel extends HTMLElement {
     const gridConsumptionStats = [{ label: "Grid consumption now", value: this._formattedState("grid_consumption") }, { label: "Grid import today", value: this._formattedState("grid_import_today") }, { label: "Feed in today", value: this._formattedState("feed_in_today") }, { label: "Consumed today", value: this._formattedState("consumed_today") }];
     const heroDataReady = Boolean(this._hass) && overviewTiles.some((tile) => tile.value !== "Unavailable");
     const elements = {
-      intro: `<article class="panel-card panel-card--wide overview__hero"><div class="panel-card__header"><h2>Energy Command Center</h2><span>Overview</span></div><p>This is the daily control surface for battery, solar, grid, and future pricing workflows in HEROS. The panel stays focused on the most useful actions first.</p></article>`,
+      intro: `<article class="panel-card overview__hero"><h2>Energy Command Center</h2><p>Live battery, solar, grid and household readings.</p></article>`,
       energy: heroDataReady ? `<section class="overview__tiles">${overviewTiles.map((tile) => `<article class="overview-tile overview-tile--live"><span>${tile.label}</span><strong>${tile.value}</strong><small>${tile.note}</small></article>`).join("")}</section>` : `<div class="pricing-loading" role="status">Loading live HEROS values...</div>`,
       operations: `<section class="grid overview__grid"><article class="panel-card panel-card--wide"><div class="panel-card__header"><h2>Live Entities</h2><span>Preview</span></div><p>These are the entities the panel can already see.</p><ul class="entity-list">${sampleList}</ul></article><article class="panel-card"><div class="panel-card__header"><h2>Quick Stats</h2><span>Today</span></div><ul class="key-list">${this._valueList([{ label: "Managed entities", value: String(this._managedEntities().length) }, { label: "Sensors", value: String(this._entityCountByDomain("sensor")) }, { label: "Controls", value: String(this._entityCountByDomain("switch") + this._entityCountByDomain("number") + this._entityCountByDomain("time") + this._entityCountByDomain("button") + this._entityCountByDomain("select")) }, { label: "Active page", value: this._pageLabel() }])}</ul></article><article class="panel-card"><div class="panel-card__header"><h2>Grid Consumption</h2><span>Live stats</span></div><p>Current grid usage and related daily totals.</p><ul class="key-list key-list--compact">${this._valueList(gridConsumptionStats)}</ul></article></section>`,
       report: `<section class="overview__report"><div class="panel-card__embedded" data-embedded="report"></div></section>`,
@@ -6798,6 +6807,11 @@ class HerosPanel extends HTMLElement {
   }
 
   _historyPage() {
+    const lastUpdate = this._formattedState("last_update");
+    const readableLastUpdate = (() => {
+      const parsed = new Date(lastUpdate);
+      return Number.isNaN(parsed.getTime()) ? lastUpdate : parsed.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+    })();
     const historyItems = [
       { label: "Solar generated today", value: this._formattedState("pv_generated_today") },
       { label: "Consumed today", value: this._formattedState("consumed_today") },
@@ -6810,7 +6824,7 @@ class HerosPanel extends HTMLElement {
       { label: "Total solar", value: this._formattedState("total_solar_generation") },
       { label: "Total consumption", value: this._formattedState("total_house_consumption") },
       { label: "Total feed in", value: this._formattedState("total_feed_in") },
-      { label: "Last update", value: this._formattedState("last_update") },
+      { label: "Last update", value: readableLastUpdate },
     ];
     return `
       <section class="history">
@@ -7780,7 +7794,7 @@ class HerosPanel extends HTMLElement {
   }
 
   _isSharedBatterySelectorHeld() {
-    if (Date.now() < this._batterySelectorHoldUntil) {
+    if (this._batterySelectorOpen || Date.now() < this._batterySelectorHoldUntil) {
       return true;
     }
 
@@ -7798,6 +7812,7 @@ class HerosPanel extends HTMLElement {
   }
 
   _closeSharedBatterySelector() {
+    this._batterySelectorKeyboard?.abort();
     this._batterySelectorOpen = false;
     this._holdBatterySelectorWindow(600);
     this._updateSharedBatterySelectorInPlace();
@@ -7805,6 +7820,16 @@ class HerosPanel extends HTMLElement {
   }
 
   _openSharedBatterySelector() {
+    this._batterySelectorKeyboard?.abort();
+    this._batterySelectorKeyboard = new AbortController();
+    // HA can move focus outside this shadow root while the list is open.
+    window.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      this._closeSharedBatterySelector();
+      this.shadowRoot.querySelector("[data-shared-settings-target-toggle]")?.focus({ preventScroll: true });
+    }, { capture: true, signal: this._batterySelectorKeyboard.signal });
     this._batterySelectorOpen = true;
     this._holdBatterySelectorWindow();
     this._updateSharedBatterySelectorInPlace();
@@ -7836,7 +7861,7 @@ class HerosPanel extends HTMLElement {
         `
       : "";
     return `
-      <div class="shared-selector">
+      <div class="shared-selector shared-selector--battery">
         <div class="shared-selector__label" id="heros-shared-battery-label">Battery Selection</div>
         <div class="shared-selector__picker">
           <button
@@ -8038,11 +8063,37 @@ class HerosPanel extends HTMLElement {
         </section>
       `;
 
-    this.shadowRoot.innerHTML = `
-      <link rel="stylesheet" href="/local/community/heros/heros-panel.css?v=${HEROS_PANEL_BUILD}&layout=7">
-      <link rel="stylesheet" href="/local/community/heros/heros-minimalist.css?v=${HEROS_PANEL_BUILD}&layout=1">
-      <link rel="stylesheet" href="/local/community/heros/heros-cyberpunk.css?v=${HEROS_PANEL_BUILD}&layout=1">
-      <section class="panel shell theme-${this._theme}" data-theme="${this._theme}" style="${this._themeStyleVars()}">
+    let shell = this.shadowRoot.querySelector(".panel.shell");
+    if (!shell) {
+      // Keep stylesheets attached across hass updates and narrow-mode changes.
+      this.shadowRoot.innerHTML = `
+        <style>.panel.shell[data-styles-pending] { display: none !important; }</style>
+        <section class="panel shell" data-styles-pending></section>
+      `;
+      shell = this.shadowRoot.querySelector(".panel.shell");
+      const stylesheets = [
+        `/local/community/heros/heros-panel.css?v=${HEROS_PANEL_BUILD}&layout=10`,
+        `/local/community/heros/heros-minimalist.css?v=${HEROS_PANEL_BUILD}&layout=1`,
+        `/local/community/heros/heros-cyberpunk.css?v=${HEROS_PANEL_BUILD}&layout=1`,
+      ];
+      Promise.all(stylesheets.map((href) => new Promise((resolve, reject) => {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = href;
+        link.addEventListener("load", resolve, { once: true });
+        link.addEventListener("error", reject, { once: true });
+        this.shadowRoot.insertBefore(link, shell);
+      }))).then(() => shell.removeAttribute("data-styles-pending")).catch(() => {
+        const status = document.createElement("p");
+        status.setAttribute("role", "alert");
+        status.textContent = "HEROS styles could not load. Reload this page to try again.";
+        this.shadowRoot.append(status);
+      });
+    }
+    shell.className = `panel shell theme-${this._theme}`;
+    shell.dataset.theme = this._theme;
+    shell.style.cssText = this._themeStyleVars();
+    shell.innerHTML = `
         ${heroMarkup}
 
         <nav class="panel-nav" aria-label="HEROS (Home Energy Reporting & Optimisation System) sections">
@@ -8061,7 +8112,6 @@ class HerosPanel extends HTMLElement {
         ${statusMarkup}
 
         ${this._pageContent()}
-      </section>
     `;
 
     try {
@@ -8401,6 +8451,10 @@ class HerosPanel extends HTMLElement {
         if (forecastOption) {
           event.preventDefault();
           event.stopPropagation();
+          if (event.type !== "click") {
+            this._holdForecastWindow();
+            return true;
+          }
           this._saveForecastField(
             forecastOption.dataset.forecastFieldOption,
             forecastOption.dataset.forecastFieldValue || "",
@@ -8421,6 +8475,10 @@ class HerosPanel extends HTMLElement {
         if (forecastToggle) {
           event.preventDefault();
           event.stopPropagation();
+          if (event.type !== "click") {
+            this._holdForecastWindow();
+            return true;
+          }
           const key = forecastToggle.dataset.forecastFieldToggle || "";
           if (this._forecastSelectorOpenKey === key) {
             this._closeForecastSelector();
@@ -9124,6 +9182,7 @@ class HerosPanel extends HTMLElement {
         event.preventDefault();
         event.stopPropagation();
         const option = String(sharedBatteryOption.dataset.sharedSettingsTargetOption || "");
+        this._batterySelectorKeyboard?.abort();
         this._batterySelectorOpen = false;
         this._holdBatterySelectorWindow(10000);
         this._pendingBatterySelection = option;

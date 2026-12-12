@@ -1,8 +1,17 @@
 :host {
-  display: block;
+  display: block !important;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  align-self: stretch;
 }
 
 .panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
   padding: 24px;
   color: var(--heros-panel-text, #eef4ff);
@@ -524,8 +533,13 @@
 
 .overview__hero {
   display: grid;
-  gap: 16px;
+  gap: 8px;
+  padding-block: 14px;
+  min-height: 0;
 }
+
+.overview__hero h2,
+.overview__hero p { margin: 0; }
 
 .overview__tiles {
   display: grid;
@@ -600,6 +614,11 @@
 .report__hero {
   display: grid;
   gap: 8px;
+}
+
+.policy__hero.panel-card--wide {
+  min-height: 0 !important;
+  padding: 12px 18px !important;
 }
 
 .report__hero--compact {
@@ -915,8 +934,31 @@ button.report-catalog__item {
 }
 
 @media (max-width: 640px) {
+  .panel {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+  }
+
+  .shell,
+  .policy,
+  .policy__stack {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .policy__hero {
+    min-height: 0 !important;
+    padding: 12px 14px !important;
+  }
+
   .policy .panel-card {
     overflow: hidden;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
 
   .policy .pricing-record-section {
@@ -994,6 +1036,12 @@ button.report-catalog__item {
 .battery__hero {
   display: grid;
   gap: 16px;
+}
+
+.battery__hero.panel-card--wide,
+.solar__hero.panel-card--wide {
+  min-height: 0 !important;
+  padding: 12px 18px !important;
 }
 
 .battery__tiles {
@@ -1269,9 +1317,11 @@ button.report-catalog__item {
 }
 
 .forecast-field__menu {
+  position: static;
   max-height: 320px;
   min-width: 100%;
   width: 100%;
+  margin-top: 6px;
   z-index: 1200;
 }
 
@@ -1879,6 +1929,30 @@ button.report-catalog__item {
 
 .pricing-record-section__grid--buy-tariff {
   grid-template-columns: minmax(220px, 1.15fr) minmax(120px, 0.85fr) minmax(120px, 0.85fr) minmax(140px, 0.9fr);
+}
+
+/* Hero mappings are intentionally full-width and must remain usable when
+   provider/scope labels are long (serialised HA scopes are common here). */
+.forecast .pricing-rule-list--attached {
+  min-width: 0;
+  width: 100%;
+}
+
+.forecast .pricing-rule-list--attached .pricing-rule {
+  min-width: 0;
+  overflow: visible;
+}
+
+.forecast .pricing-rule-list--attached .pricing-record-section__grid--charge-schedule {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+
+.forecast .pricing-rule-list--attached .pricing-rule__detail-row > div,
+.forecast .pricing-rule-list--attached .pricing-rule__detail-row span,
+.forecast .pricing-rule-list--attached .pricing-rule__detail-row strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .pricing-record-section__grid--sell-tariff {
@@ -2615,6 +2689,38 @@ button.report-catalog__item {
 .overview-layout-row small { color: var(--heros-panel-muted); font-weight: 600; }
 .overview-layout-row input { width: 72px; border: 1px solid var(--heros-panel-border); border-radius: 9px; padding: 7px 9px; background: var(--heros-panel-surface); color: var(--heros-panel-text); font: inherit; }
 .overview__report { width: 100%; }
+.overview > .overview__grid {
+  width: 100%;
+  max-width: none;
+  grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+.overview__grid > .panel-card { min-height: 0; }
+.overview__grid :is(.key-list, .entity-list) li span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.overview__grid :is(.key-list, .entity-list) li strong { white-space: nowrap; }
+.panel.shell .status .shared-selector--battery .shared-selector__control,
+.panel.shell .status .shared-selector--battery .shared-selector__option {
+  min-height: 44px;
+  height: auto;
+}
+@media (max-width: 1050px) {
+  .overview > .overview__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview__grid > .panel-card:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .overview > .overview__grid { grid-template-columns: minmax(0, 1fr); }
+}
+.overview > .overview__tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+}
+.overview > .overview__tiles .overview-tile { padding: 12px; }
+.overview > .overview__tiles .overview-tile strong {
+  font-size: clamp(1.125rem, 3.5vw, 1.65rem);
+  overflow-wrap: anywhere;
+}
 
 .hero { display:block; }
 .hero__title-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -2985,6 +3091,14 @@ button.report-catalog__item {
   align-self: stretch;
 }
 @media (max-width:720px) {
+  .forecast .pricing-rule-list--attached .pricing-record-section__grid--charge-schedule {
+    grid-template-columns: 1fr;
+  }
+
+  .forecast .pricing-rule-list--attached .pricing-record-section__grid--charge-schedule .pricing-form__actions {
+    justify-content: flex-start;
+  }
+
   .pricing .roi-repayment-history__head { display:none; }
   .pricing .roi-repayment-history__row { grid-template-columns:repeat(3,minmax(0,1fr)); min-width:0; overflow:hidden; }
   .pricing .roi-repayment-history__row > span, .pricing .roi-repayment-history__row > strong { min-width:0; overflow-wrap:anywhere; word-break:break-word; }
