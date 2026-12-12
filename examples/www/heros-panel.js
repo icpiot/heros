@@ -2,7 +2,7 @@ import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=722";
 
-const HEROS_PANEL_BUILD = "962";
+const HEROS_PANEL_BUILD = "963";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=722";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -748,8 +748,12 @@ class HerosPanel extends HTMLElement {
     this._layoutObserver = new ResizeObserver((entries) => {
       const width = Math.round(entries[0]?.contentRect?.width || this.getBoundingClientRect().width || 0);
       this.toggleAttribute("data-heros-narrow", width > 0 && width <= 700);
+      this._syncViewportScale();
     });
     this._layoutObserver.observe(this);
+    this._viewportScaleHandler = () => this._syncViewportScale();
+    window.visualViewport?.addEventListener("resize", this._viewportScaleHandler);
+    this._syncViewportScale();
     this._ensurePricingFileLoaded();
     this._ensurePolicyChargeFileLoaded();
     this._syncPolicyChargeLiveRefreshTimer();
@@ -759,6 +763,9 @@ class HerosPanel extends HTMLElement {
   disconnectedCallback() {
     this._layoutObserver?.disconnect();
     this._layoutObserver = null;
+    window.visualViewport?.removeEventListener("resize", this._viewportScaleHandler);
+    this._viewportScaleHandler = null;
+    this.style.removeProperty("zoom");
     this._batterySelectorKeyboard?.abort();
     this._batterySelectorOpen = false;
     this._recordRuntimeTrace("disconnected", window.location.pathname + window.location.hash);
@@ -768,6 +775,22 @@ class HerosPanel extends HTMLElement {
     window.removeEventListener("error", this._boundRuntimeError, true);
     window.removeEventListener("unhandledrejection", this._boundUnhandledRejection);
     this._clearPolicyChargeLiveRefreshTimer();
+  }
+
+  _syncViewportScale() {
+    const viewport = window.visualViewport;
+    if (!viewport || !Number.isFinite(viewport.width) || viewport.width <= 0) return;
+    const layoutWidth = Number(window.innerWidth) || viewport.width;
+    const scale = Number(viewport.scale) || 1;
+    const ratio = layoutWidth / viewport.width;
+    // HA's custom-panel shell can omit the mobile viewport meta behavior. In
+    // that case the browser lays out a ~980px page and shrinks it into the
+    // phone viewport; counter-scale only that unmistakable condition.
+    if (ratio > 1.5 && scale < 0.9) {
+      this.style.zoom = String(Math.min(3, Math.max(1, ratio * scale)));
+    } else {
+      this.style.removeProperty("zoom");
+    }
   }
 
   _shouldHoldRender() {
