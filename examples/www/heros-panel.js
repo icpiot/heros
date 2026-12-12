@@ -2,7 +2,7 @@ import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=722";
 
-const HEROS_PANEL_BUILD = "971";
+const HEROS_PANEL_BUILD = "972";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=722";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -745,8 +745,24 @@ class HerosPanel extends HTMLElement {
     window.addEventListener("storage", this._boundStorageChange);
     window.addEventListener("error", this._boundRuntimeError, true);
     window.addEventListener("unhandledrejection", this._boundUnhandledRejection);
-    this._policyScrollHandler = () => { this._policyScrollUntil = Date.now() + 700; };
+    this._policyScrollHandler = () => { this._policyScrollUntil = Date.now() + 1800; };
+    this._policyTouchStartHandler = () => {
+      this._policyTouchActive = true;
+      this._policyScrollUntil = Date.now() + 1800;
+    };
+    this._policyTouchMoveHandler = () => {
+      this._policyTouchActive = true;
+      this._policyScrollUntil = Date.now() + 1800;
+    };
+    this._policyTouchEndHandler = () => {
+      this._policyTouchActive = false;
+      this._policyScrollUntil = Date.now() + 1800;
+    };
     window.addEventListener("scroll", this._policyScrollHandler, { passive: true, capture: true });
+    window.addEventListener("touchstart", this._policyTouchStartHandler, { passive: true, capture: true });
+    window.addEventListener("touchmove", this._policyTouchMoveHandler, { passive: true, capture: true });
+    window.addEventListener("touchend", this._policyTouchEndHandler, { passive: true, capture: true });
+    window.addEventListener("touchcancel", this._policyTouchEndHandler, { passive: true, capture: true });
     this._layoutObserver = new ResizeObserver((entries) => {
       const width = Math.round(entries[0]?.contentRect?.width || this.getBoundingClientRect().width || 0);
       this.toggleAttribute("data-heros-narrow", width > 0 && width <= 700);
@@ -777,6 +793,10 @@ class HerosPanel extends HTMLElement {
     window.removeEventListener("error", this._boundRuntimeError, true);
     window.removeEventListener("unhandledrejection", this._boundUnhandledRejection);
     window.removeEventListener("scroll", this._policyScrollHandler, true);
+    window.removeEventListener("touchstart", this._policyTouchStartHandler, true);
+    window.removeEventListener("touchmove", this._policyTouchMoveHandler, true);
+    window.removeEventListener("touchend", this._policyTouchEndHandler, true);
+    window.removeEventListener("touchcancel", this._policyTouchEndHandler, true);
     this._clearPolicyChargeLiveRefreshTimer();
   }
 
@@ -8036,7 +8056,7 @@ class HerosPanel extends HTMLElement {
   }
 
   _render(force = false) {
-    if (!force && this._page === "policy" && Date.now() < (this._policyScrollUntil || 0)) {
+    if (!force && this._page === "policy" && (this._policyTouchActive || Date.now() < (this._policyScrollUntil || 0))) {
       clearTimeout(this._policyDeferredRender);
       this._policyDeferredRender = setTimeout(() => this._render(), 750);
       return;
