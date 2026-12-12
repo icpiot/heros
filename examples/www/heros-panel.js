@@ -2,7 +2,7 @@ import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=722";
 
-const HEROS_PANEL_BUILD = "967";
+const HEROS_PANEL_BUILD = "968";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=722";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -788,6 +788,15 @@ class HerosPanel extends HTMLElement {
     const host112PhoneFallback = window.location.hostname === "10.0.0.112"
       && viewport.width <= 500 && layoutWidth <= 500;
     if (host112PhoneFallback) {
+      let ancestor = this.parentElement;
+      for (let index = 0; ancestor && index < 5; index += 1, ancestor = ancestor.parentElement) {
+        ancestor.style.width = `${viewport.width}px`;
+        ancestor.style.minWidth = "0";
+        ancestor.style.maxWidth = `${viewport.width}px`;
+        ancestor.style.boxSizing = "border-box";
+        ancestor.style.transform = "none";
+        ancestor.style.zoom = "1";
+      }
       this.style.width = `${viewport.width}px`;
       this.style.maxWidth = `${viewport.width}px`;
       this.style.zoom = "1";
