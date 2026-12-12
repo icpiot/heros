@@ -2,7 +2,7 @@ import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=722";
 
-const HEROS_PANEL_BUILD = "963";
+const HEROS_PANEL_BUILD = "964";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=722";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -781,13 +781,12 @@ class HerosPanel extends HTMLElement {
     const viewport = window.visualViewport;
     if (!viewport || !Number.isFinite(viewport.width) || viewport.width <= 0) return;
     const layoutWidth = Number(window.innerWidth) || viewport.width;
-    const scale = Number(viewport.scale) || 1;
     const ratio = layoutWidth / viewport.width;
     // HA's custom-panel shell can omit the mobile viewport meta behavior. In
     // that case the browser lays out a ~980px page and shrinks it into the
     // phone viewport; counter-scale only that unmistakable condition.
-    if (ratio > 1.5 && scale < 0.9) {
-      this.style.zoom = String(Math.min(3, Math.max(1, ratio * scale)));
+    if (ratio > 1.5) {
+      this.style.zoom = String(Math.min(4, Math.max(1, ratio)));
     } else {
       this.style.removeProperty("zoom");
     }
