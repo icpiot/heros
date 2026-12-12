@@ -2,7 +2,7 @@ import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=722";
 
-const HEROS_PANEL_BUILD = "969";
+const HEROS_PANEL_BUILD = "970";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=722";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -745,6 +745,8 @@ class HerosPanel extends HTMLElement {
     window.addEventListener("storage", this._boundStorageChange);
     window.addEventListener("error", this._boundRuntimeError, true);
     window.addEventListener("unhandledrejection", this._boundUnhandledRejection);
+    this._policyScrollHandler = () => { this._policyScrollUntil = Date.now() + 700; };
+    window.addEventListener("scroll", this._policyScrollHandler, { passive: true, capture: true });
     this._layoutObserver = new ResizeObserver((entries) => {
       const width = Math.round(entries[0]?.contentRect?.width || this.getBoundingClientRect().width || 0);
       this.toggleAttribute("data-heros-narrow", width > 0 && width <= 700);
@@ -774,6 +776,7 @@ class HerosPanel extends HTMLElement {
     window.removeEventListener("storage", this._boundStorageChange);
     window.removeEventListener("error", this._boundRuntimeError, true);
     window.removeEventListener("unhandledrejection", this._boundUnhandledRejection);
+    window.removeEventListener("scroll", this._policyScrollHandler, true);
     this._clearPolicyChargeLiveRefreshTimer();
   }
 
@@ -8033,6 +8036,11 @@ class HerosPanel extends HTMLElement {
   }
 
   _render(force = false) {
+    if (!force && this._page === "policy" && Date.now() < (this._policyScrollUntil || 0)) {
+      clearTimeout(this._policyDeferredRender);
+      this._policyDeferredRender = setTimeout(() => this._render(), 750);
+      return;
+    }
     if (!force && this._page === "pricing" && this.shadowRoot?.activeElement?.closest?.(".roi-settings-card")) {
       this._holdRenderWindow(10000);
       return;
