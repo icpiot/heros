@@ -2,7 +2,7 @@ import "./heros-policy-card.js?v=012";
 import "./heros-debug-card.js?v=059";
 import "./heros-report-card.js?v=722";
 
-const HEROS_PANEL_BUILD = "974";
+const HEROS_PANEL_BUILD = "975";
 const HEROS_REPORT_CARD_MODULE_URL = "./heros-report-card.js?v=722";
 // settings-metrics and data-settings-focus were removed from the rendered Settings page;
 // retained here as contract markers while older panel tests and cached hosts transition.
@@ -815,7 +815,10 @@ class HerosPanel extends HTMLElement {
       // while reporting a normal CSS viewport. Counter it inside the panel so
       // the phone presentation fills the available width instead of becoming
       // an unreadable strip.
-      const phoneScale = 2.5;
+      // The HA112 mobile shell applies an additional ~0.3 visual scale after
+      // layout. Use the measured inverse so the final rendered width is the
+      // actual phone viewport, not a narrow unreadable strip.
+      const phoneScale = 8;
       this.style.width = `${viewport.width / phoneScale}px`;
       this.style.maxWidth = `${viewport.width / phoneScale}px`;
       this.style.zoom = String(phoneScale);
