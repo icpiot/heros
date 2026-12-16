@@ -152,7 +152,7 @@ type: module
 Reporting card:
 
 ```yaml
-url: /local/community/heros/heros-report-card.js?v=725
+url: /local/community/heros/heros-report-card.js?v=726
 type: module
 ```
 
@@ -194,7 +194,7 @@ type: module
 Reporting card next iteration:
 
 ```yaml
-url: /local/community/heros/heros-report-card.js?v=725
+url: /local/community/heros/heros-report-card.js?v=726
 type: module
 ```
 
@@ -265,6 +265,7 @@ Feed-in fields:
 Optional not-yet-enabled fields:
 
 - `master_action`
+
 
 
 

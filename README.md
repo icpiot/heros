@@ -71,7 +71,7 @@ No `panel_custom.yaml` entry is required.
 
 The panel is served from:
 
-`/local/community/heros/heros-panel.js?v=977`
+`/local/community/heros/heros-panel.js?v=978`
 
 Overview keeps live energy readings near the top and uses friendly entity names.
 Hover an entity label for its diagnostic ID.
@@ -397,6 +397,7 @@ Open an issue at https://github.com/icpiot/heros/issues.
 
 Originally built with the Home Assistant community and ChatGPT, then continued
 with OpenAI Codex. Subsequent contributors are credited in the commit history.
+
 
 
 
