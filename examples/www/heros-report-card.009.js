@@ -1,5 +1,5 @@
 // Legacy contract markers: Archived report for ${this._escape(selectedDate)} is incomplete after; Archived report loaded for
-const HEROS_REPORT_CARD_BUILD = "708";
+const HEROS_REPORT_CARD_BUILD = "709";
 const TODAY_HISTORY_REFRESH_MS = 60_000;
 const HEROS_REPORT_CARD_TAG = `heros-report-card-${HEROS_REPORT_CARD_BUILD}`;
 const HEROS_REPORT_PERIODS = [
@@ -2593,7 +2593,8 @@ class ByteWattReportCard extends HTMLElement {
     else if (period === "month") start.setDate(1);
     else if (period === "quarter") start.setMonth(Math.floor(start.getMonth() / 3) * 3, 1);
     else if (period === "year") start.setMonth(0, 1);
-    const expectedDays = Math.max(1, Math.round((anchor.getTime() - start.getTime()) / 86400000) + 1);
+    const periodEnd = period === "month" ? new Date(start.getFullYear(), start.getMonth() + 1, 0) : anchor;
+    const expectedDays = Math.max(1, Math.round((periodEnd.getTime() - start.getTime()) / 86400000) + 1);
     const fields = ["solar_generation", "battery_discharge", "grid_consumption", "feed_in", "battery_charge", "load_consumption"];
     const totals = Object.fromEntries(fields.map((field) => [field, 0]));
     let solarExportTotal = 0;
@@ -2615,7 +2616,7 @@ class ByteWattReportCard extends HTMLElement {
     const records = this._historyScopeData()?.scope?.records || {};
     for (const [date, record] of Object.entries(records)) {
       const parsed = this._parseLocalDate(date);
-      if (!parsed || parsed < start || parsed > anchor) continue;
+      if (!parsed || parsed < start || parsed > periodEnd) continue;
       const values = record?.today || record?.summary || record?.power_diagram?.summary || {};
       rows.push(date);
       for (const field of fields) {
@@ -4415,9 +4416,10 @@ const showLive = options.showLive !== false;
     else if (period === "month") start.setDate(1);
     else if (period === "quarter") start.setMonth(Math.floor(start.getMonth() / 3) * 3, 1);
     else if (period === "year") start.setMonth(0, 1);
-    const expectedDays = Math.max(1, Math.round((anchor.getTime() - start.getTime()) / 86400000) + 1);
+    const periodEnd = period === "month" ? new Date(start.getFullYear(), start.getMonth() + 1, 0) : anchor;
+    const expectedDays = Math.max(1, Math.round((periodEnd.getTime() - start.getTime()) / 86400000) + 1);
     const sources = [];
-    for (const day = new Date(start); day <= anchor; day.setDate(day.getDate() + 1)) {
+    for (const day = new Date(start); day <= periodEnd; day.setDate(day.getDate() + 1)) {
       const key = dateKey(day);
       const source = sourceForDate(key);
       if (source) sources.push({ date: key, source });

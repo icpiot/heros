@@ -71,7 +71,7 @@ No `panel_custom.yaml` entry is required.
 
 The panel is served from:
 
-`/local/community/heros/heros-panel.js?v=975`
+`/local/community/heros/heros-panel.js?v=977`
 
 Overview keeps live energy readings near the top and uses friendly entity names.
 Hover an entity label for its diagnostic ID.
