@@ -1,1 +1,1 @@
-url: /local/community/heros/heros-report-card.js?v=726
+url: /local/community/heros/heros-report-card.js?v=727

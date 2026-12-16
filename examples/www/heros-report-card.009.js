@@ -1,5 +1,5 @@
 // Legacy contract markers: Archived report for ${this._escape(selectedDate)} is incomplete after; Archived report loaded for
-const HEROS_REPORT_CARD_BUILD = "710";
+const HEROS_REPORT_CARD_BUILD = "711";
 const TODAY_HISTORY_REFRESH_MS = 60_000;
 const HEROS_REPORT_CARD_TAG = `heros-report-card-${HEROS_REPORT_CARD_BUILD}`;
 const HEROS_REPORT_PERIODS = [
@@ -4508,9 +4508,10 @@ const showLive = options.showLive !== false;
     const powerMax = powerAxis.max;
     const powerMin = -powerMax;
     const yFor = (value) => bottom - ((Number(value || 0) - powerMin) / (powerMax - powerMin)) * plotHeight;
-    const availablePeriodDays = period === "month"
-      ? Math.max(1, Math.floor(points[points.length - 1].offset / 1440) + 1)
-      : expectedDays;
+    // Month is a calendar-period chart: keep the complete day 1..last-day
+    // domain even when the archive has gaps. Coverage cards show how many
+    // daily records are actually available.
+    const availablePeriodDays = expectedDays;
     const xDomainMinutes = period === "24h" || period === "day" ? 1440 : (isMultiDay ? availablePeriodDays * 1440 : Math.max(points[points.length - 1].offset, 1));
     const xFor = (offset) => left + (plotWidth * (points.length > 1 ? Math.min(Math.max(offset / xDomainMinutes, 0), 1) : 0.5));
     const usageKeys = new Set(["feed_in", "battery_charge", "load", "consumed"]);
