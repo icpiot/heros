@@ -4463,7 +4463,11 @@ const showLive = options.showLive !== false;
         const absoluteMinutes = isMultiDay ? dayOffset * 1440 + minute : minute - startMinutes;
         if (!isMultiDay) addDirectPoint(date, diagram, index, absoluteMinutes, values);
         else {
-          const bucketMinutes = period === "week" ? 60 : period === "month" ? 180 : period === "quarter" ? 360 : 1440;
+          // Multi-day charts use one representative point per calendar day for
+          // month views.  Using three-hour buckets here made a single archived
+          // day expand into several points across the month axis, producing a
+          // misleading compressed daily profile when coverage was sparse.
+          const bucketMinutes = period === "week" ? 60 : period === "month" ? 1440 : period === "quarter" ? 360 : 1440;
           const bucket = Math.floor(absoluteMinutes / bucketMinutes);
           const current = buckets.get(bucket) || { offset: bucket * bucketMinutes, sums: {}, counts: {} };
           for (const [key, value] of Object.entries(values)) {
