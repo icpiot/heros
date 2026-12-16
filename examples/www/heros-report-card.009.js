@@ -1,5 +1,5 @@
 // Legacy contract markers: Archived report for ${this._escape(selectedDate)} is incomplete after; Archived report loaded for
-const HEROS_REPORT_CARD_BUILD = "709";
+const HEROS_REPORT_CARD_BUILD = "710";
 const TODAY_HISTORY_REFRESH_MS = 60_000;
 const HEROS_REPORT_CARD_TAG = `heros-report-card-${HEROS_REPORT_CARD_BUILD}`;
 const HEROS_REPORT_PERIODS = [
@@ -4508,7 +4508,10 @@ const showLive = options.showLive !== false;
     const powerMax = powerAxis.max;
     const powerMin = -powerMax;
     const yFor = (value) => bottom - ((Number(value || 0) - powerMin) / (powerMax - powerMin)) * plotHeight;
-    const xDomainMinutes = period === "24h" || period === "day" ? 1440 : (isMultiDay ? rangeMinutes : Math.max(points[points.length - 1].offset, 1));
+    const availablePeriodDays = period === "month"
+      ? Math.max(1, Math.floor(points[points.length - 1].offset / 1440) + 1)
+      : expectedDays;
+    const xDomainMinutes = period === "24h" || period === "day" ? 1440 : (isMultiDay ? availablePeriodDays * 1440 : Math.max(points[points.length - 1].offset, 1));
     const xFor = (offset) => left + (plotWidth * (points.length > 1 ? Math.min(Math.max(offset / xDomainMinutes, 0), 1) : 0.5));
     const usageKeys = new Set(["feed_in", "battery_charge", "load", "consumed"]);
     const palette = { solar: "#ffd13c", bat_discharge: "#60a5fa", grid_import: "#b796f4", feed_in: "#a824a1", battery_charge: "#ff4eb3", load: "#ff9f35", consumed: "#ff9f35" };
@@ -4541,12 +4544,12 @@ const showLive = options.showLive !== false;
       return match[4] || `${match[2]}/${match[3]}`;
     };
     const tickCount = Math.min(8, points.length);
-    const multiDayTickCount = Math.min(8, expectedDays);
+    const multiDayTickCount = Math.min(8, availablePeriodDays);
     const labels = period === "24h" || period === "day"
       ? this._chartWindowTicks(0, 1440).map(({ ratio, label }) => `<text x="${left + plotWidth * ratio}" y="${bottom + 24}" class="tick" text-anchor="middle">${this._escape(this._displayTimeLabel(label))}</text>`).join("")
       : isMultiDay
         ? Array.from({ length: multiDayTickCount }, (_, index) => {
-          const offset = Math.round(index * (expectedDays - 1) / Math.max(multiDayTickCount - 1, 1)) * 1440;
+          const offset = Math.round(index * (availablePeriodDays - 1) / Math.max(multiDayTickCount - 1, 1)) * 1440;
           const tickDate = new Date(start.getTime() + offset * 60000);
           return `<text x="${xFor(offset)}" y="${bottom + 24}" class="tick" text-anchor="middle">${this._escape(this._formatLocalDate(tickDate))}</text>`;
         }).join("")
