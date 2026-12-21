@@ -867,8 +867,26 @@ async def _launch_archive_service_job(
 ) -> None:
     """Return promptly for long jobs so the pressed button can become Cancel."""
     controller = _archive_controller(hass, entry_id)
-    await controller.start(scope_key, start_date, end_date, force=force,
-                           action=action)
+    try:
+        await controller.start(scope_key, start_date, end_date, force=force,
+                               action=action)
+    except RuntimeError as err:
+        # Overview and an embedded Reports card can request the same archive
+        # range during their initial render.  The first request owns the job;
+        # later identical requests are already satisfied by that in-flight job
+        # and must not surface a user-facing error toast.
+        if "already running" not in str(err).lower():
+            raise
+        state = await controller.history.async_archive_state()
+        same_range = (
+            str(state.get("current_scope") or "") == scope_key
+            and str(state.get("requested_start_date") or "") == start_date
+            and str(state.get("requested_end_date") or "") == end_date
+        )
+        if not same_range:
+            raise
+        _LOGGER.debug("Coalesced duplicate archive request for %s (%s..%s)", entry_id, start_date, end_date)
+        return
     if start_date == end_date and controller.task is not None:
         await controller.task
 
